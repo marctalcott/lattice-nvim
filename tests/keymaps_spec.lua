@@ -23,6 +23,7 @@ local DEFAULTS = {
   { "<leader>oA", "archive", "Lattice: archive subtree" },
   { "<leader>oi", "inbox", "Lattice: open inbox" },
   { "<leader>oR", "inbox_refresh", "Lattice: refresh inbox" },
+  { "<leader>oc", "capture", "Lattice: new inbox note" },
 }
 
 local OLD = {
@@ -67,9 +68,9 @@ end
 
 -- 1-3. Defaults, old keys, case ---------------------------------------------
 
-test("keymaps: the 17 defaults are set under <leader>o with their actions", function()
+test("keymaps: the 18 defaults are set under <leader>o with their actions", function()
   with_setup({}, {}, function()
-    eq(vim.tbl_count(config.active_keymaps), 17)
+    eq(vim.tbl_count(config.active_keymaps), 18)
     for _, item in ipairs(DEFAULTS) do
       local map = mapping(item[1])
       assert(map, item[1] .. " is not mapped")
@@ -207,7 +208,7 @@ test("keymaps: standard LazyVim leaves every Lattice default free", function()
   with_setup({}, lazyvim.core, function()
     eq(H.health.keymap_conflicts, {})
     eq(H.health.keymap_overlaps, {})
-    eq(vim.tbl_count(config.active_keymaps), 17)
+    eq(vim.tbl_count(config.active_keymaps), 18)
     eq(mapping("<leader>l").desc, "other <leader>l")
   end)
 end)
@@ -233,7 +234,7 @@ test("keymaps: the Overseer extra keeps <leader>ot and <leader>ow; the rest are 
     eq(mapping("<leader>ow").desc, "other <leader>ow")
     eq(mapping("<leader>oo").desc, "other <leader>oo")
     eq(mapping("<leader>oW").desc, "Lattice: add WAITING task")
-    eq(vim.tbl_count(config.active_keymaps), 15)
+    eq(vim.tbl_count(config.active_keymaps), 16)
     local message = H.last_notify().message
     assert(message:find("kept your existing mapping for <leader>ot (add_todo), <leader>ow (refile)", 1, true), message)
     local report = table.concat(warnings(), "\n")
@@ -253,8 +254,8 @@ end)
 test("keymaps: a mapping on the prefix itself is an overlap, not a conflict", function()
   with_setup({}, { "<leader>o" }, function()
     eq(H.health.keymap_conflicts, {})
-    eq(vim.tbl_count(config.active_keymaps), 17)
-    eq(#H.health.keymap_overlaps, 17)
+    eq(vim.tbl_count(config.active_keymaps), 18)
+    eq(#H.health.keymap_overlaps, 18)
     local report = table.concat(warnings(), "\n")
     assert(report:find("Keymap <leader>ol (open) waits for 'timeoutlen': ", 1, true), report)
     assert(report:find("(other <leader>o) is mapped too", 1, true), report)
@@ -274,7 +275,7 @@ test("keymaps: overlap detection uses the configured leader", function()
   local leader = vim.g.mapleader
   vim.g.mapleader = " "
   local ok, err = pcall(with_setup, {}, { "<Space>o" }, function()
-    eq(#H.health.keymap_overlaps, 17)
+    eq(#H.health.keymap_overlaps, 18)
     eq(mapping(" ol").desc, "Lattice: open dashboard")
   end)
   vim.g.mapleader = leader

@@ -1,4 +1,5 @@
 -- Public entry point: setup, commands, and keymaps.
+local capture = require("lattice.capture")
 local config = require("lattice.config")
 local dashboard = require("lattice.dashboard")
 local health = require("lattice.health")
@@ -36,6 +37,7 @@ M.archive = insert.archive
 M.inbox = inbox_view.open
 M.inbox_refresh = inbox_sync.refresh
 M.inbox_status = inbox_sync.status
+M.capture = capture.new_note
 
 function M.health()
   vim.cmd("checkhealth lattice")
@@ -86,6 +88,7 @@ local function set_keymaps(keys)
     { "archive", M.archive, "Lattice: archive subtree" },
     { "inbox", M.inbox, "Lattice: open inbox" },
     { "inbox_refresh", M.inbox_refresh, "Lattice: refresh inbox" },
+    { "capture", M.capture, "Lattice: new inbox note" },
   }
   local skipped = {}
   for _, action in ipairs(actions) do
@@ -143,6 +146,7 @@ function M.setup(opts)
   command("LatticeInbox", M.inbox, "Open the capture inbox")
   command("LatticeInboxRefresh", M.inbox_refresh, "Fetch captures from the GitHub inbox repositories")
   command("LatticeInboxStatus", M.inbox_status, "Show each inbox repository's sync status")
+  command("LatticeCapture", M.capture, "Create a new note in the inbox folder (only inside the notes root)")
   set_keymaps(options.keymaps)
   -- Incremental refresh: an open dashboard follows saved notes.
   local group = vim.api.nvim_create_augroup("lattice", { clear = true })

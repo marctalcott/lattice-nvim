@@ -1,0 +1,110 @@
+-- :LatticeCapture: a new inbox note, only inside the notes root.
+local H = require("helpers")
+local lattice = H.lattice
+local test, eq, write, notes, reset = H.test, H.eq, H.write, H.notes, H.reset
+
+local function with_input(value, fn)
+  local saved, asked = vim.ui.input, 0
+  vim.ui.input = function(_, callback)
+    asked = asked + 1
+    callback(value)
+  end
+  local saved_cwd = vim.fn.getcwd()
+  local ok, err = pcall(fn)
+  vim.ui.input = saved
+  vim.cmd.cd(vim.fn.fnameescape(saved_cwd))
+  if not ok then
+    error(err, 0)
+  end
+  return asked
+end
+
+local function lines()
+  return vim.api.nvim_buf_get_lines(0, 0, -1, false)
+end
+
+test("capture: opens an unsaved <Inbox>/<title>.md from inside the notes root", function()
+  local root = notes()
+  vim.fn.mkdir(root .. "/Inbox", "p")
+  vim.fn.mkdir(root .. "/Projects", "p")
+  reset(root)
+  with_input("Etna: call  the  guide", function()
+    vim.cmd.cd(vim.fn.fnameescape(root .. "/Projects"))
+    lattice.capture()
+  end)
+  eq(vim.api.nvim_buf_get_name(0), root .. "/Inbox/Etna call the guide.md")
+  eq(lines(), { "# Etna: call  the  guide", "", "" })
+  eq(vim.api.nvim_win_get_cursor(0), { 3, 0 })
+  eq(vim.bo.modified, true)
+  eq(vim.uv.fs_stat(root .. "/Inbox/Etna call the guide.md"), nil)
+end)
+
+test("capture: an existing name gets a number; an empty title uses the date", function()
+  local root = notes()
+  write(root, "Inbox/Idea.md", "# Idea\n")
+  reset(root)
+  with_input("Idea", function()
+    vim.cmd.cd(vim.fn.fnameescape(root))
+    lattice.capture()
+  end)
+  eq(vim.api.nvim_buf_get_name(0), root .. "/Inbox/Idea 2.md")
+  with_input("  ", function()
+    vim.cmd.cd(vim.fn.fnameescape(root))
+    lattice.capture()
+  end)
+  assert(vim.api.nvim_buf_get_name(0):match("/Inbox/Note %d%d%d%d%-%d%d%-%d%d %d%d%d%d%.md$"), vim.api.nvim_buf_get_name(0))
+end)
+
+test("capture: honors inbox.path from .lattice.json", function()
+  local root = notes()
+  write(root, ".lattice.json", '{ "version": 1, "inbox": { "path": "Captures" } }')
+  vim.fn.mkdir(root .. "/Captures", "p")
+  reset(root)
+  with_input("Kilauea", function()
+    vim.cmd.cd(vim.fn.fnameescape(root))
+    lattice.capture()
+  end)
+  eq(vim.api.nvim_buf_get_name(0), root .. "/Captures/Kilauea.md")
+end)
+
+test("capture: refuses outside the notes root, without asking or creating anything", function()
+  local root, other = notes(), notes()
+  vim.fn.mkdir(root .. "/Inbox", "p")
+  reset(root)
+  local asked = with_input("Nope", function()
+    vim.cmd.cd(vim.fn.fnameescape(other))
+    lattice.capture()
+  end)
+  eq(asked, 0)
+  eq(vim.api.nvim_buf_get_name(0), "")
+  assert(H.last_notify().message:find("not inside the notes root", 1, true), H.last_notify().message)
+end)
+
+test("capture: refuses when the inbox folder doesn't exist, and never creates it", function()
+  local root = notes()
+  reset(root)
+  local asked = with_input("Nope", function()
+    vim.cmd.cd(vim.fn.fnameescape(root))
+    lattice.capture()
+  end)
+  eq(asked, 0)
+  eq(vim.fn.isdirectory(root .. "/Inbox"), 0)
+  assert(H.last_notify().message:find("no Inbox/ folder", 1, true), H.last_notify().message)
+end)
+
+test("capture: refuses with no notes root", function()
+  reset(nil)
+  eq(with_input("Nope", lattice.capture), 0)
+  assert(H.last_notify().message:find("no notes root", 1, true), H.last_notify().message)
+end)
+
+test("capture: cancelling the prompt opens nothing", function()
+  local root = notes()
+  vim.fn.mkdir(root .. "/Inbox", "p")
+  reset(root)
+  with_input(nil, function()
+    vim.cmd.cd(vim.fn.fnameescape(root))
+    lattice.capture()
+  end)
+  eq(vim.api.nvim_buf_get_name(0), "")
+end)

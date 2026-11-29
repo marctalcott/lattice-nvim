@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `<leader>oc` / `:LatticeCapture` asks for a title and opens a new, unsaved note in the inbox folder (`inbox.path`, default `Inbox/`). It works only when Neovim's working directory is inside the notes root and the inbox folder exists; elsewhere it explains why and does nothing. It never creates folders.
+
 ## 0.4.0 — 2026-11-12 — Default keys move to `<leader>o`
 
 Implements [`specs/LATTICE_KEYBINDINGS_SPEC.md`](specs/LATTICE_KEYBINDINGS_SPEC.md) with its Amendment 1. LazyVim maps `<leader>l` to `:Lazy`, so Lattice's default prefix moves to `<leader>o`, which core LazyVim leaves free.

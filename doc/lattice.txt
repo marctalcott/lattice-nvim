@@ -48,10 +48,10 @@ setup({opts})
                `add_todo`, `add_waiting`, `next_state`, `prev_state`,
                `set_state`, `toggle_checkbox`, `schedule`, `deadline`,
                `priority_up`, `priority_down`, `refile`, `archive`,
-               `inbox`, `inbox_refresh`. Each may be a full key string
+               `inbox`, `inbox_refresh`, `capture`. Each may be a full key string
                (not a suffix of the prefix) or false. Set
                `keymaps = false` to create none. Default suffixes, in
-               that order: `l a r t W n p s x S D + - w A i R`.
+               that order: `l a r t W n p s x S D + - w A i R c`.
                Case matters: `a` agenda / `A` archive, `w` refile /
                `W` WAITING, `S` schedule / `D` deadline.
 
@@ -245,6 +245,11 @@ default. Both change buffers only; both notes are checked first.
                     repositories in inbox.json.           (<leader>oR)
                                                          *:LatticeInboxStatus*
 :LatticeInboxStatus Show each inbox repository's status.
+                                                             *:LatticeCapture*
+:LatticeCapture     Open a new, unsaved note in the inbox (<leader>oc)
+                    folder. Works only when the working
+                    directory is inside the notes root and
+                    the inbox.path folder exists.
 :LatticeHealth      Same as `:checkhealth lattice`.
 
 If a default key already has a global mapping, Lattice keeps your mapping,
