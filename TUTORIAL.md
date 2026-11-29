@@ -157,6 +157,25 @@ When you mark it DONE, Lattice moves the date to the next occurrence and keeps t
 
 As with the other edits, refile and archive change buffers only, so save both notes afterwards.
 
+### Filing GitHub captures
+
+If you capture on your phone with the [Send to GitHub](drafts/README.md) Drafts action and have set up `~/.config/lattice/inbox.json` (see the README's GitHub capture inbox section), Lattice fetches new captures when Neovim starts and tells you how many arrived.
+
+Press `<leader>oi` (`:LatticeInbox`) to see them, grouped by repository, newest first. `Enter` on a capture previews it. Then on each one:
+
+| Key | Action |
+|---|---|
+| `f` | File it as a note: confirm the title, then pick a folder (Lattice's guess comes first) |
+| `t` | The same, but the note's heading starts with `TODO` (your first workflow state) so it's a task |
+| `o` | Open the capture read-only |
+| `D` | Dismiss it: after you confirm, it's deleted from GitHub without becoming a note |
+| `R` | Fetch again |
+| `q` | Close |
+
+Filing opens a new, **unsaved** note. Edit it if you like, then `:w`. Saving is what files the capture: Lattice then deletes it from GitHub. If you close the buffer without saving, nothing happens and the capture stays in the list.
+
+`<leader>oR` (`:LatticeInboxRefresh`) fetches again from anywhere. If a capture shows *filed, removal pending* or a fetch fails, `:LatticeInboxStatus` says why.
+
 ## 7. A few habits that help
 
 - **Use `NEXT`** for the one thing you'd actually do next on a project. The Projects view (`4`) shows it as the project's next action.
