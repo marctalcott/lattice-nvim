@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `:LatticeCapture` (`<leader>oc`) accepts a full path starting with `/` or `~`, and puts the note in that folder instead of the inbox. The folder must already exist; Lattice never creates it. A plain name still goes in the inbox.
+
 ## 0.5.0 — 2026-11-29 — Quick inbox notes
 
 ### Added

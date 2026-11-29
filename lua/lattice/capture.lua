@@ -59,10 +59,35 @@ function M.default_name(dir)
   return prefix .. (highest + 1) .. ".md"
 end
 
+-- Where a typed answer puts the note: `dir` and the file name without
+-- ".md". A full path (starting with "/" or "~") goes where it says, but
+-- only into a folder that exists; anything else is a name in the inbox.
+local function target(answer, inbox, default)
+  answer = vim.trim(answer):gsub("%.md$", "")
+  if answer == "" then
+    return inbox, (default:gsub("%.md$", ""))
+  end
+  local first = answer:sub(1, 1)
+  if first ~= "/" and first ~= "~" then
+    return inbox, answer
+  end
+  local path = vim.fs.normalize(answer)
+  local dir, name = vim.fs.dirname(path), vim.fs.basename(path)
+  if vim.fn.isdirectory(dir) == 0 then
+    return nil, ("%s is not an existing folder"):format(vim.fn.fnamemodify(dir, ":~"))
+  end
+  if name == "" then
+    return nil, "the path has no file name"
+  end
+  return vim.uv.fs_realpath(dir) or dir, name
+end
+
 -- Asks for a file name, offering the default: Enter accepts it, or type
--- another. The note is always Markdown: ".md" is added when the typed name
--- lacks it. Opens `<inbox>/<name>.md` empty, in insert mode. A name that is
--- already taken gets " 2", " 3", …. Nothing is written until the user saves.
+-- another. A plain name goes in the inbox; a full path ("/…" or "~/…")
+-- goes in that folder, which must exist. The note is always Markdown:
+-- ".md" is added when the name lacks it. Opens it empty, in insert mode.
+-- A name that is already taken gets " 2", " 3", …. Nothing is written
+-- until the user saves.
 function M.new_note()
   local dir, reason = M.inbox_dir()
   if not dir then
@@ -70,15 +95,16 @@ function M.new_note()
     return
   end
   local default = M.default_name(dir)
-  vim.ui.input({ prompt = "Inbox note: ", default = default }, function(name)
-    if name == nil then
+  vim.ui.input({ prompt = "Inbox note: ", default = default }, function(answer)
+    if answer == nil then
       return
     end
-    name = vim.trim(name):gsub("%.md$", "")
-    if name == "" then
-      name = default:gsub("%.md$", "")
+    local folder, name = target(answer, dir, default)
+    if not folder then
+      vim.notify("Lattice: no note created: " .. name, vim.log.levels.WARN)
+      return
     end
-    local path = process.free_path(dir, process.file_stem(name))
+    local path = process.free_path(folder, process.file_stem(name))
     vim.cmd.edit(vim.fn.fnameescape(path))
     vim.cmd.startinsert()
   end)

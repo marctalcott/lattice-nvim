@@ -249,8 +249,10 @@ default. Both change buffers only; both notes are checked first.
 :LatticeCapture     New note in the inbox folder.         (<leader>oc)
                     Offers <date>-scratch-<n>.md, n one more
                     than today's highest; Enter accepts it
-                    or type a name. Opens in insert mode,
-                    unsaved. Works only when the working
+                    or type a name. A full path (/… or ~/…)
+                    goes in that folder if it exists.
+                    Opens in insert mode, unsaved. Works
+                    only when the working
                     directory is inside the notes root and
                     the inbox.path folder exists.
 :LatticeHealth      Same as `:checkhealth lattice`.
