@@ -34,7 +34,7 @@ function M.inbox_dir()
   return real_dir
 end
 
---- The default name, without ".md": `<today>-scratch-<n>`, where n is one
+--- The default file name, `<today>-scratch-<n>.md`, where n is one
 --- more than the highest n already in the inbox folder for today (or in an
 --- open buffer there).
 function M.default_name(dir)
@@ -56,11 +56,12 @@ function M.default_name(dir)
       consider(vim.fs.basename(path))
     end
   end
-  return prefix .. (highest + 1)
+  return prefix .. (highest + 1) .. ".md"
 end
 
 -- Asks for a file name, offering the default: Enter accepts it, or type
--- another. Opens `<inbox>/<name>.md` empty, in insert mode. A name that is
+-- another. The note is always Markdown: ".md" is added when the typed name
+-- lacks it. Opens `<inbox>/<name>.md` empty, in insert mode. A name that is
 -- already taken gets " 2", " 3", …. Nothing is written until the user saves.
 function M.new_note()
   local dir, reason = M.inbox_dir()
@@ -75,7 +76,7 @@ function M.new_note()
     end
     name = vim.trim(name):gsub("%.md$", "")
     if name == "" then
-      name = default
+      name = default:gsub("%.md$", "")
     end
     local path = process.free_path(dir, process.file_stem(name))
     vim.cmd.edit(vim.fn.fnameescape(path))
