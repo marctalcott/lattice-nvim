@@ -34,27 +34,52 @@ function M.inbox_dir()
   return real_dir
 end
 
--- Opens `<inbox>/<title>.md` (or `<title> 2.md`, …) with a `# <title>`
--- line. An empty title uses the date and time. Nothing is written until
--- the user saves.
+--- The default name, without ".md": `<today>-scratch-<n>`, where n is one
+--- more than the highest n already in the inbox folder for today (or in an
+--- open buffer there).
+function M.default_name(dir)
+  local prefix = os.date("%Y-%m-%d") .. "-scratch-"
+  local pattern = "^" .. vim.pesc(prefix) .. "(%d+)%.md$"
+  local highest = 0
+  local function consider(name)
+    local n = tonumber(name:match(pattern))
+    if n and n > highest then
+      highest = n
+    end
+  end
+  for name in vim.fs.dir(dir) do
+    consider(name)
+  end
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    local path = vim.api.nvim_buf_get_name(buf)
+    if vim.fs.dirname(path) == dir then
+      consider(vim.fs.basename(path))
+    end
+  end
+  return prefix .. (highest + 1)
+end
+
+-- Asks for a file name, offering the default: Enter accepts it, or type
+-- another. Opens `<inbox>/<name>.md` empty, in insert mode. A name that is
+-- already taken gets " 2", " 3", …. Nothing is written until the user saves.
 function M.new_note()
   local dir, reason = M.inbox_dir()
   if not dir then
     vim.notify("Lattice: no inbox note created: " .. reason, vim.log.levels.WARN)
     return
   end
-  vim.ui.input({ prompt = "Inbox note title: " }, function(title)
-    if title == nil then
+  local default = M.default_name(dir)
+  vim.ui.input({ prompt = "Inbox note: ", default = default }, function(name)
+    if name == nil then
       return
     end
-    title = vim.trim(title)
-    if title == "" then
-      title = os.date("Note %Y-%m-%d %H%M")
+    name = vim.trim(name):gsub("%.md$", "")
+    if name == "" then
+      name = default
     end
-    local path = process.free_path(dir, process.file_stem(title))
+    local path = process.free_path(dir, process.file_stem(name))
     vim.cmd.edit(vim.fn.fnameescape(path))
-    vim.api.nvim_buf_set_lines(0, 0, -1, false, { "# " .. title, "", "" })
-    vim.api.nvim_win_set_cursor(0, { 3, 0 })
+    vim.cmd.startinsert()
   end)
 end
 

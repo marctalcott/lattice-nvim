@@ -4,7 +4,7 @@
 
 ### Added
 
-- `<leader>oc` / `:LatticeCapture` asks for a title and opens a new, unsaved note in the inbox folder (`inbox.path`, default `Inbox/`). It works only when Neovim's working directory is inside the notes root and the inbox folder exists; elsewhere it explains why and does nothing. It never creates folders.
+- `<leader>oc` / `:LatticeCapture` opens a new note in the inbox folder (`inbox.path`, default `Inbox/`). It offers `<today>-scratch-<n>`, with n one more than today's highest in the inbox. `Enter` accepts the name, or type another. The empty note opens in insert mode and is written only when you save. It works only when Neovim's working directory is inside the notes root and the inbox folder exists; elsewhere it explains why and does nothing. It never creates folders.
 
 ## 0.4.0 — 2026-11-12 — Default keys move to `<leader>o`
 

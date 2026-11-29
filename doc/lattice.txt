@@ -246,8 +246,11 @@ default. Both change buffers only; both notes are checked first.
                                                          *:LatticeInboxStatus*
 :LatticeInboxStatus Show each inbox repository's status.
                                                              *:LatticeCapture*
-:LatticeCapture     Open a new, unsaved note in the inbox (<leader>oc)
-                    folder. Works only when the working
+:LatticeCapture     New note in the inbox folder.         (<leader>oc)
+                    Offers <date>-scratch-<n>, n one more
+                    than today's highest; Enter accepts it
+                    or type a name. Opens in insert mode,
+                    unsaved. Works only when the working
                     directory is inside the notes root and
                     the inbox.path folder exists.
 :LatticeHealth      Same as `:checkhealth lattice`.
