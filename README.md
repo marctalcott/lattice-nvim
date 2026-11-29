@@ -330,9 +330,10 @@ Both work on the heading under the cursor and everything below it (its subtree),
 | `:LatticeInbox`      | `<leader>oi` | Open the capture inbox ([GitHub capture inbox](#github-capture-inbox)) |
 | `:LatticeInboxRefresh` | `<leader>oR` | Fetch captures from the GitHub inbox repositories ([GitHub capture inbox](#github-capture-inbox)) |
 | `:LatticeInboxStatus` |             | Show each inbox repository's sync status                |
+| `:LatticeCapture`    | `<leader>oc` | Open a new scratch note in the inbox folder, named `<date>-scratch-<n>.md` or as you type ([Capture inbox](#capture-inbox)) |
 | `:LatticeHealth`     |              | Same as `:checkhealth lattice`; see [Troubleshooting](#troubleshooting) |
 
-Lua API: `require("lattice")` provides `setup`, `open`, `open_overview`, `agenda`, `refresh`, `add_todo`, `add_waiting`, `next_state`, `prev_state`, `set_state`, `toggle_checkbox`, `schedule`, `deadline`, `priority_up`, `priority_down`, `migrate`, `refile`, `archive`, `inbox`, `inbox_refresh`, `inbox_status` and `health`.
+Lua API: `require("lattice")` provides `setup`, `open`, `open_overview`, `agenda`, `refresh`, `add_todo`, `add_waiting`, `next_state`, `prev_state`, `set_state`, `toggle_checkbox`, `schedule`, `deadline`, `priority_up`, `priority_down`, `migrate`, `refile`, `archive`, `inbox`, `inbox_refresh`, `inbox_status`, `capture` and `health`.
 
 Upper and lower case are different keys, as in Org:
 
@@ -357,7 +358,7 @@ opts = {
 }
 ```
 
-Action names: `open`, `agenda`, `refresh`, `add_todo`, `add_waiting`, `next_state`, `prev_state`, `set_state`, `toggle_checkbox`, `schedule`, `deadline`, `priority_up`, `priority_down`, `refile`, `archive`, `inbox`, `inbox_refresh`.
+Action names: `open`, `agenda`, `refresh`, `add_todo`, `add_waiting`, `next_state`, `prev_state`, `set_state`, `toggle_checkbox`, `schedule`, `deadline`, `priority_up`, `priority_down`, `refile`, `archive`, `inbox`, `inbox_refresh`, `capture`.
 
 **Keeping the keys from before 0.4.0:**
 
@@ -447,6 +448,8 @@ Changes to `.lattice.json` take effect on the next refresh (`r`, `:LatticeRefres
 ## Capture inbox
 
 For notes captured away from your Mac, such as in Drafts on iPhone, copy the Markdown into `Inbox/` in your notes root by hand, from a Drafts action, by AirDrop, or however you like. Set a different folder with `inbox.path`. Lattice doesn't import or sync anything itself.
+
+To jot a note on your Mac, `<leader>oc` / `:LatticeCapture` offers a file name such as `2026-11-29-scratch-3.md`: today's date, then one more than the highest `scratch` number already in the inbox for today. Press `Enter` to accept it, or type another name; `.md` is added if you leave it off. A name that's already taken gets ` 2`, ` 3` and so on, so an existing note is never opened by mistake. The empty note opens in insert mode. It's a new buffer; nothing is written until you save. The command works only when Neovim's working directory is inside the notes root and the inbox folder exists, so in a code project it just says why and does nothing. It never creates the folder.
 
 When the folder exists, the dashboard's INBOX group lists each `.md` file in it, including subfolders, oldest first. Each entry shows the file's first line as its title and the file's modified date. `Enter` opens the capture. Lattice never moves or edits captures. Once you file a note into its PARA location, it leaves the list at the next refresh.
 
