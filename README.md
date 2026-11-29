@@ -4,7 +4,7 @@ Lattice is a local-first Neovim/LazyVim plugin that gathers what you owe other p
 
 - Your notes stay the only source of truth. Lattice has no database, server, account, network access, or AI dependency.
 - Your PARA folders stay as they are. Lattice scans the notes root you configure.
-- Scanning is read-only. Lattice changes a note only when you run an insert command in it, and it never saves for you.
+- Scanning is read-only. Lattice changes a note only when you run an insert command in it, and it never saves for you. The one exception is `:LatticeCapture`, which saves the new, empty note it creates.
 
 Lattice is independent of Portico and works without it.
 
@@ -449,7 +449,7 @@ Changes to `.lattice.json` take effect on the next refresh (`r`, `:LatticeRefres
 
 For notes captured away from your Mac, such as in Drafts on iPhone, copy the Markdown into `Inbox/` in your notes root by hand, from a Drafts action, by AirDrop, or however you like. Set a different folder with `inbox.path`. Lattice doesn't import or sync anything itself.
 
-To jot a note on your Mac, `<leader>oc` / `:LatticeCapture` offers a file name such as `2026-11-29-scratch-3.md`: today's date, then one more than the highest `scratch` number already in the inbox for today. Press `Enter` to accept it, or type another name; `.md` is added if you leave it off. A name goes in the inbox, but a full path (starting with `/` or `~`) puts the note in that folder instead, as long as the folder exists. A name that's already taken gets ` 2`, ` 3` and so on, so an existing note is never opened by mistake. The empty note opens in insert mode. It's a new buffer; nothing is written until you save. The command works only when Neovim's working directory is inside the notes root and the inbox folder exists, so in a code project it just says why and does nothing. It never creates the folder.
+To jot a note on your Mac, `<leader>oc` / `:LatticeCapture` offers a file name such as `2026-11-29-scratch-3.md`: today's date, then one more than the highest `scratch` number already in the inbox for today. Press `Enter` to accept it, or type another name; `.md` is added if you leave it off. A name goes in the inbox, but a full path (starting with `/` or `~`) puts the note in that folder instead, as long as the folder exists. A name that's already taken gets ` 2`, ` 3` and so on, so an existing note is never opened by mistake. The empty note is saved right away, so the dashboard's INBOX group lists it, then opens in insert mode. This is the one place Lattice saves a file for you, and it never overwrites one. The command works only when Neovim's working directory is inside the notes root and the inbox folder exists, so in a code project it just says why and does nothing. It never creates the folder.
 
 When the folder exists, the dashboard's INBOX group lists each `.md` file in it, including subfolders, oldest first. Each entry shows the file's first line as its title and the file's modified date. `Enter` opens the capture. Lattice never moves or edits captures. Once you file a note into its PARA location, it leaves the list at the next refresh.
 

@@ -25,7 +25,7 @@ end
 
 local today = os.date("%Y-%m-%d")
 
-test("capture: Enter accepts <today>-scratch-1 and opens it empty, unsaved, in insert mode", function()
+test("capture: Enter accepts <today>-scratch-1, saves it empty and opens it in insert mode", function()
   local root = notes()
   vim.fn.mkdir(root .. "/Inbox", "p")
   vim.fn.mkdir(root .. "/Projects", "p")
@@ -43,7 +43,11 @@ test("capture: Enter accepts <today>-scratch-1 and opens it empty, unsaved, in i
   eq(offered, today .. "-scratch-1.md")
   eq(vim.api.nvim_buf_get_name(0), root .. "/Inbox/" .. today .. "-scratch-1.md")
   eq(lines(), { "" })
-  eq(vim.uv.fs_stat(root .. "/Inbox/" .. today .. "-scratch-1.md"), nil)
+  eq(vim.bo.modified, false)
+  eq(vim.uv.fs_stat(root .. "/Inbox/" .. today .. "-scratch-1.md").size, 0)
+  -- Saved, so the dashboard's INBOX group lists it.
+  local listed = H.scanner.list_inbox(root, "Inbox", {})
+  eq(#listed, 1)
 end)
 
 test("capture: the counter is one more than today's highest, ignoring other days", function()
@@ -101,6 +105,7 @@ test("capture: a full path puts the note there instead of the inbox", function()
   end)
   vim.cmd.stopinsert()
   eq(vim.api.nvim_buf_get_name(0), root .. "/Projects/Etna plan.md")
+  assert(vim.uv.fs_stat(root .. "/Projects/Etna plan.md"), "full-path note is saved too")
   with_input(other .. "/Hekla.md", function()
     vim.cmd.cd(vim.fn.fnameescape(root))
     lattice.capture()
@@ -161,6 +166,7 @@ test("capture: a typed name that exists gets a number instead of opening the old
   end)
   vim.cmd.stopinsert()
   eq(vim.api.nvim_buf_get_name(0), root .. "/Inbox/Idea 2.md")
+  eq(H.read(root .. "/Inbox/Idea.md"), "# Idea\n")
 end)
 
 test("capture: honors inbox.path from .lattice.json", function()

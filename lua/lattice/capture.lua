@@ -1,6 +1,8 @@
--- :LatticeCapture: a new, unsaved note in the inbox folder. It works only
+-- :LatticeCapture: a new note in the inbox folder. It works only
 -- when Neovim's working directory is inside the notes root and the
--- `inbox.path` folder exists, so it does nothing in other projects.
+-- `inbox.path` folder exists, so it does nothing in other projects. It
+-- saves the new, empty note at once so the dashboard lists it: the one
+-- place Lattice writes a file without the user's :write (AGENTS.md).
 local config = require("lattice.config")
 local process = require("lattice.inbox_process")
 
@@ -85,9 +87,9 @@ end
 -- Asks for a file name, offering the default: Enter accepts it, or type
 -- another. A plain name goes in the inbox; a full path ("/…" or "~/…")
 -- goes in that folder, which must exist. The note is always Markdown:
--- ".md" is added when the name lacks it. Opens it empty, in insert mode.
--- A name that is already taken gets " 2", " 3", …. Nothing is written
--- until the user saves.
+-- ".md" is added when the name lacks it. The empty note is saved, then
+-- opened in insert mode. A name that is already taken gets " 2", " 3",
+-- …, so no existing file is overwritten.
 function M.new_note()
   local dir, reason = M.inbox_dir()
   if not dir then
@@ -106,6 +108,10 @@ function M.new_note()
     end
     local path = process.free_path(folder, process.file_stem(name))
     vim.cmd.edit(vim.fn.fnameescape(path))
+    local ok, err = pcall(vim.cmd, "silent write")
+    if not ok then
+      vim.notify(("Lattice: couldn't save %s: %s"):format(vim.fn.fnamemodify(path, ":~"), err), vim.log.levels.ERROR)
+    end
     vim.cmd.startinsert()
   end)
 end
