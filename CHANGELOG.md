@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- `:LatticeCapture` (`<leader>oc`) saves the new, empty note as soon as it creates it, so the dashboard's INBOX group lists it right away. This is the one place Lattice saves a file without your `:w`. It never overwrites an existing file: a taken name still gets ` 2`, ` 3`.
+
 ## 0.6.0 — 2026-11-29 — Capture to a full path
 
 ### Added

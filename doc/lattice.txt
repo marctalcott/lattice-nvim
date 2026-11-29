@@ -251,7 +251,8 @@ default. Both change buffers only; both notes are checked first.
                     than today's highest; Enter accepts it
                     or type a name. A full path (/… or ~/…)
                     goes in that folder if it exists.
-                    Opens in insert mode, unsaved. Works
+                    Saves the empty note, then opens it in
+                    insert mode. Works
                     only when the working
                     directory is inside the notes root and
                     the inbox.path folder exists.

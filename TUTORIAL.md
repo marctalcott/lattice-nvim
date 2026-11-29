@@ -2,7 +2,7 @@
 
 This tutorial assumes you know Neovim and Markdown and already have Lattice installed (see the [README](README.md)). It covers daily use and follows a normal workday.
 
-Lattice reads tasks from your Markdown notes and shows them in one dashboard. Your notes are the only record, and Lattice never saves a file for you. All keys below are the defaults; the plugin's own keys start with `<leader>o` (`<leader>l` before 0.4.0).
+Lattice reads tasks from your Markdown notes and shows them in one dashboard. Your notes are the only record, and Lattice never saves a file for you, except the new, empty note `<leader>oc` creates. All keys below are the defaults; the plugin's own keys start with `<leader>o` (`<leader>l` before 0.4.0).
 
 ## 1. What a task looks like
 
