@@ -264,6 +264,92 @@ function M.set_property(lines, line, name, value)
   return lines
 end
 
+--- The heading's own value for a property (not an inherited one), or nil.
+--- nil and an error when there is no heading on `line`.
+function M.property(lines, line, name)
+  local structure = parse_structure(lines)
+  local _, index = heading_at(structure, line)
+  if not index then
+    return nil, "no heading on this line"
+  end
+  return heading_meta(lines, structure, index).properties[name:upper()]
+end
+
+-- Tags --------------------------------------------------------------------------
+
+-- What an Org tag may contain (§6.1).
+local TAG = "^[%w_@#%%]+$"
+
+--- Splits an answer such as "etna design", ":etna:design:" or "etna, design"
+--- into tags, dropping repeats. nil and an error for a tag Org can't hold.
+function M.read_tags(answer)
+  local list, seen = {}, {}
+  for tag in answer:gmatch("[^%s:,]+") do
+    if not tag:match(TAG) then
+      return nil, ("%q can't be a tag: use letters, digits, _, @, # or %%"):format(tag)
+    end
+    if not seen[tag] then
+      seen[tag] = true
+      list[#list + 1] = tag
+    end
+  end
+  return list
+end
+
+--- Replaces the heading's own trailing tags (" :a:b:") with `list`; an
+--- empty list removes them. Tags the heading already inherits are left
+--- out, so an edit doesn't duplicate them (§6.3); the second return value
+--- lists any that were. Inherited tags themselves are never written.
+function M.set_tags(lines, cfg, line, list, parsed)
+  parsed = parsed or tasks.parse(lines, cfg)
+  local structure = parsed and parsed.structure or parse_structure(lines)
+  local heading = heading_at(structure, line)
+  if not heading then
+    return nil, "put the cursor on a heading"
+  end
+  local kws = parsed and parsed.keywords_at[line] or cfg.keywords
+  local prefix, state, rest = split_heading(lines[line], kws)
+  if not prefix then
+    return nil, "put the cursor on a heading"
+  end
+  local inherited = {}
+  for _, task in ipairs(parsed and parsed.tasks or {}) do
+    if task.line == line then
+      for _, tag in ipairs(task.inherited_tags or {}) do
+        inherited[tag] = true
+      end
+    end
+  end
+  local own, skipped = {}, {}
+  for _, tag in ipairs(list) do
+    if inherited[tag] then
+      skipped[#skipped + 1] = tag
+    else
+      own[#own + 1] = tag
+    end
+  end
+  local before = tasks.split_tags(rest)
+  local text = before
+  if #own > 0 then
+    text = (before ~= "" and (before .. " ") or "") .. ":" .. table.concat(own, ":") .. ":"
+  end
+  local out = copy(lines)
+  out[line] = prefix .. (state and (state .. (text ~= "" and " " or "")) or "") .. text
+  return out, skipped
+end
+
+--- The heading's own tags (not inherited ones).
+function M.own_tags(lines, cfg, line)
+  local parsed = tasks.parse(lines, cfg)
+  local kws = parsed and parsed.keywords_at[line] or cfg.keywords
+  local prefix, _, rest = split_heading(lines[line] or "", kws)
+  if not prefix then
+    return {}
+  end
+  local _, list = tasks.split_tags(rest)
+  return list
+end
+
 -- Progress cookies and checkboxes ---------------------------------------------
 
 local checked = tasks.checked

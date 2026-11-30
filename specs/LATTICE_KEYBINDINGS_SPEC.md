@@ -1,6 +1,6 @@
 # Lattice Default Keybinding Redesign — Specification
 
-- Version: 1.0 with Amendment 1
+- Version: 1.0 with Amendments 1 and 2
 - Status: PO specification agreed and Amendment 1 approved by the PO (2026-11-12); not yet implemented
 - Parent project: Lattice (Neovim/LazyVim plugin)
 - Components: `lua/lattice/config.lua` (defaults, merging), `lua/lattice/init.lua` (registration, conflict detection), `lua/lattice/health.lua`, `lua/lattice/dashboard.lua` (week view), docs
@@ -45,6 +45,23 @@ The product owner (PO) wrote the specification below (v1.0, 2026-11-12). Amendme
 ### A1.5 Delivery
 
 One PR: config and registration changes, the agenda entry point, health reporting, `insert.lua` hint, tests, README / `doc/lattice.txt` / TUTORIAL / CHANGELOG. Historical specs (`lattice-v0.1.md`, `LATTICE_SPEC.md`, `ORG_MARKDOWN_PLAN.md`, `LATTICE_SYNTAX_SPEC.md`, `LATTICE_INBOX_SPEC.md`, `product-vision.md`) keep their `<leader>l` references as written at the time; this spec supersedes them on keybindings.
+
+---
+
+## Amendment 2 — Assignee, tags and properties (2026-11-29, requested by the PO)
+
+The PO asked for `<leader>o@` to set a task's assignee, plus keys for the other things a task can carry. State, priority, `SCHEDULED` and `DEADLINE` already have keys; assignee, tags and properties had none.
+
+| Key | Action name | Command | Org equivalent | Does |
+|---|---|---|---|---|
+| `<leader>o@` | `assign` | `:LatticeAssign` | — | Set or remove `:ASSIGNED:` |
+| `<leader>oq` | `set_tags` | `:LatticeSetTags` | `C-c C-q` | Replace the heading's own trailing tags |
+| `<leader>oP` | `set_property` | `:LatticeSetProperty` | `C-c C-x p` | Set or remove any drawer property |
+
+- All three work on the heading under the cursor (task or not), edit only the buffer through `mutate.lua` as one undo step, and offer the current value; an empty answer removes it. They use the existing `:PROPERTIES:` drawer and heading-tag syntax (LATTICE_SYNTAX_SPEC §6.1, §7); no new syntax.
+- Tags already inherited from a parent are reported and not written again (§6.3).
+- `:LatticeSetProperty` refuses `TODO`, `PRIORITY`, `SCHEDULED`, `DEADLINE`, `CLOSED`, `TAGS`, `ALLTAGS` and `ITEM`, which Org treats as special properties, and names the command to use instead.
+- `@` follows the `@Name` convention the dashboard filter already uses. `q` and `P` follow Org's `C-c C-q` and `C-c C-x p`. None of the three is mapped by core LazyVim v16 or its Overseer extra. They are configurable like every other key.
 
 ---
 
