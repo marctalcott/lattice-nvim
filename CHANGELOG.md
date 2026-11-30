@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2 — 2026-11-29 — Capture works with the explorer open
+
+### Fixed
+
+- `:LatticeCapture` (`<leader>oc`) no longer fails to save the new note (`E382: Cannot write, 'buftype' option is set`) when a sidebar such as the Snacks explorer has focus. The note now opens in a file window on the tab, or a new split if there is none, and is saved there.
+
 ## 0.6.1 — 2026-11-29 — Capture notes are saved on create
 
 ### Changed
