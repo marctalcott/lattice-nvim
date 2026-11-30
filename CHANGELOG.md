@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `:LatticeCapture` (`<leader>oc`) run while a sidebar such as the snacks explorer had focus didn't save the new note (E382) and left the sidebar in insert mode. The note now opens, is saved, and gets the cursor in an ordinary file window, or in a new split if there is none.
+
 ## 0.6.1 — 2026-11-29 — Capture notes are saved on create
 
 ### Changed

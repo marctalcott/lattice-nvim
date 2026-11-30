@@ -84,6 +84,25 @@ local function target(answer, inbox, default)
   return vim.uv.fs_realpath(dir) or dir, name
 end
 
+-- A window to edit the new note in: the current one if it shows an
+-- ordinary file, else the previous or any such window in this tab. From a
+-- sidebar like the snacks explorer, the note must not open (or be saved)
+-- there. With no such window, a new split on the right.
+local function edit_window(path)
+  local function ordinary(win)
+    local buf = vim.api.nvim_win_get_buf(win)
+    return vim.api.nvim_win_get_config(win).relative == "" and vim.bo[buf].buftype == ""
+  end
+  local candidates = { vim.api.nvim_get_current_win(), vim.fn.win_getid(vim.fn.winnr("#")) }
+  vim.list_extend(candidates, vim.api.nvim_tabpage_list_wins(0))
+  for _, win in ipairs(candidates) do
+    if win ~= 0 and ordinary(win) then
+      return win
+    end
+  end
+  return vim.api.nvim_open_win(vim.fn.bufadd(path), false, { split = "right", win = -1 })
+end
+
 -- Asks for a file name, offering the default: Enter accepts it, or type
 -- another. A plain name goes in the inbox; a full path ("/…" or "~/…")
 -- goes in that folder, which must exist. The note is always Markdown:
@@ -107,8 +126,18 @@ function M.new_note()
       return
     end
     local path = process.free_path(folder, process.file_stem(name))
+    vim.api.nvim_set_current_win(edit_window(path))
     vim.cmd.edit(vim.fn.fnameescape(path))
-    local ok, err = pcall(vim.cmd, "silent write")
+    -- Save the note's own buffer, whichever window a plugin put it in.
+    local buf = vim.api.nvim_get_current_buf()
+    for _, b in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.api.nvim_buf_get_name(b) == path then
+        buf = b
+      end
+    end
+    local ok, err = pcall(vim.api.nvim_buf_call, buf, function()
+      vim.cmd("silent write")
+    end)
     if not ok then
       vim.notify(("Lattice: couldn't save %s: %s"):format(vim.fn.fnamemodify(path, ":~"), err), vim.log.levels.ERROR)
     end
