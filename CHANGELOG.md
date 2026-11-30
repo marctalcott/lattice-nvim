@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `<leader>oo` / `:LatticeOrganize` files the notes in the inbox folder at the end of the day. Give a note a front matter `folder: Projects/Etna` key; the command lists `<note> -> <folder>` for each such note, and `:w` of that list moves them, unchanged. Delete a line to leave a note, or edit its folder. Notes without the key stay in the inbox. Folders are never created and files never overwritten.
+- New `keymaps` name: `organize`. Lua API: `organize`.
+
 ## 0.7.0 — 2026-11-29 — Assignee, tags and properties
 
 ### Added

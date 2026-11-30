@@ -209,6 +209,19 @@ Git operations are tested against a local bare repository standing in for GitHub
 
 ---
 
+## Amendment 2 — Organizing the local inbox folder (2026-11-29, requested by the PO)
+
+The PO asked for one shortcut to process every note in the local inbox folder (`inbox.path`, where `:LatticeCapture` puts notes) at the end of the day, using each note's front matter to decide where it goes. The PO chose the options below on 2026-11-29. This is a deliberate exception to "Lattice never writes a file except when the user saves" (AGENTS.md): the user's save of the review buffer is the commit point, as in A1.2. It does not touch the GitHub inbox.
+
+- **Key.** A new front matter key, `folder:`, holds a folder relative to the notes root, such as `folder: Projects/Etna`. Quotes and a trailing `/` are allowed. `project:` keeps its meaning (it chooses a workflow) and does not move notes.
+- **Command.** `:LatticeOrganize` (`<leader>oo`, action name `organize`) lists every `.md` file in the inbox folder, including subfolders, as the dashboard's INBOX group does. A note's open buffer is read in place of the file, as a scan would read it.
+- **Review buffer.** `lattice://organize` lists one `<note> -> <folder>` line per note with a `folder:` key. Notes without the key are listed as `#` comments and stay where they are. The user may delete a line to leave a note in place, edit its folder, or add a line by hand. `q` closes it, and refuses while there are unsaved edits.
+- **Commit.** `:w` moves each listed note to `<folder>/<file name>` with a rename, byte for byte; its front matter, including `folder:`, is kept. Moved lines leave the buffer; lines that could not be applied stay and the reasons are shown. An open, unmodified buffer of a moved note follows it to the new path.
+- **Refusals.** A line is not applied when the note is not inside the inbox folder; the folder does not exist (Lattice never creates folders), resolves outside the notes root, or is inside the inbox folder; a file or buffer already has the target path (nothing is overwritten or renamed); the note's buffer has unsaved changes; or the note is listed twice.
+- **No new file format.** Nothing is stored; the review buffer is never written to disk.
+
+---
+
 ## 1. Overview
 
 Lattice Inbox provides a simple way to capture thoughts on an iPhone and import them into a Markdown-based note system managed through Neovim.
