@@ -121,6 +121,9 @@ Write meeting notes as usual. When an action item comes up, add it with a key in
 | `<leader>os` | Pick any state from a list |
 | `<leader>ox` | Toggle the checkbox under the cursor. Parent boxes and the `[n/m]` progress counts update automatically |
 | `<leader>oS` / `<leader>oD` | Set SCHEDULED / DEADLINE |
+| `<leader>o@` | Set who it's assigned to (`:ASSIGNED:`) |
+| `<leader>oq` | Set its tags, like `etna design` |
+| `<leader>oP` | Set any property, like `EFFORT` (asks for the name, then the value) |
 | `<leader>o+` / `<leader>o-` | Priority up / down. Going past A or C removes it |
 
 **Date prompts** accept:
@@ -130,7 +133,7 @@ Write meeting notes as usual. When an action item comes up, add it with a key in
 - `+3d`, `+2w`, `+1m`, `+1y`
 - any of these followed by a time, like `14:30`
 
-An empty answer removes the date.
+An empty answer removes the date. The assignee, tags and property prompts start with the current value, and an empty answer removes it too.
 
 Every edit is a single undo step (`u`), and nothing is saved until you `:w`. Saving any note under the notes root refreshes an open dashboard automatically.
 

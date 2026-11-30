@@ -508,6 +508,132 @@ function M.deadline()
   plan_command("DEADLINE")
 end
 
+-- Assignee, tags and properties ------------------------------------------------
+
+-- Prompts with `default` filled in, then applies `op(lines, cfg, row,
+-- answer)` (new lines and an optional message, or nil and an error) to the
+-- heading the cursor was on. The answer is trimmed; nil means cancelled.
+local function heading_edit(purpose, prompt, default_of, op)
+  local buf = current_markdown_buffer(purpose)
+  if not buf then
+    return
+  end
+  local cfg = load_config()
+  if not cfg then
+    return
+  end
+  local row = vim.api.nvim_win_get_cursor(0)[1]
+  local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+  if not lines[row]:match("^ ? ? ?#") then
+    warn("put the cursor on a heading")
+    return
+  end
+  local ok, default = pcall(default_of, lines, cfg, row)
+  if not ok then
+    warn(tostring(default))
+    return
+  end
+  vim.ui.input({ prompt = prompt, default = default or "" }, function(answer)
+    if type(answer) ~= "string" or not usable(buf) then
+      return
+    end
+    local done, new_lines, message = pcall(op, lines, cfg, row, vim.trim(answer))
+    if not done then
+      warn(tostring(new_lines))
+      return
+    end
+    if not new_lines then
+      warn(message)
+      return
+    end
+    local applied, err = mutate.apply(buf, lines, new_lines)
+    if not applied then
+      warn(err)
+    elseif message then
+      vim.notify("Lattice: " .. message, vim.log.levels.INFO)
+    end
+  end)
+end
+
+--- Sets or removes the heading's :ASSIGNED: person. A leading @ is dropped.
+function M.assign()
+  heading_edit("assign a task", "Assigned to (empty removes): ", function(lines, _, row)
+    return mutate.property(lines, row, "ASSIGNED")
+  end, function(lines, _, row, answer)
+    local person = vim.trim((answer:gsub("^@", "")))
+    return mutate.set_property(lines, row, "ASSIGNED", person ~= "" and person or nil)
+  end)
+end
+
+--- Org's C-c C-q: replaces the heading's own trailing tags.
+function M.set_tags()
+  heading_edit("tag a heading", "Tags (space-separated; empty removes): ", function(lines, cfg, row)
+    return table.concat(mutate.own_tags(lines, cfg, row), " ")
+  end, function(lines, cfg, row, answer)
+    local list, err = mutate.read_tags(answer)
+    if not list then
+      return nil, err .. "; nothing changed"
+    end
+    local out, skipped = mutate.set_tags(lines, cfg, row, list)
+    if out and #skipped > 0 then
+      return out, ("already inherited, so not added: %s"):format(table.concat(skipped, " "))
+    end
+    return out, out == nil and skipped or nil
+  end)
+end
+
+-- Properties Lattice edits with its own commands, or that Org computes,
+-- so a drawer entry would be ignored or wrong.
+local MANAGED = {
+  ITEM = "the heading text",
+  TODO = "the state (use :LatticeSetState)",
+  PRIORITY = "the priority (use :LatticePriorityUp / Down)",
+  SCHEDULED = "the planning line (use :LatticeSchedule)",
+  DEADLINE = "the planning line (use :LatticeDeadline)",
+  CLOSED = "the planning line",
+  TAGS = "the heading's tags (use :LatticeSetTags)",
+  ALLTAGS = "the heading's tags (use :LatticeSetTags)",
+}
+
+--- Org's C-c C-x p: sets or removes any property in the heading's drawer.
+--- Asks for the name, then the value, offering the current one.
+function M.set_property()
+  local buf = current_markdown_buffer("set a property")
+  if not buf then
+    return
+  end
+  local row = vim.api.nvim_win_get_cursor(0)[1]
+  local line = vim.api.nvim_buf_get_lines(buf, row - 1, row, false)[1] or ""
+  if not line:match("^ ? ? ?#") then
+    warn("put the cursor on a heading")
+    return
+  end
+  ask("Property: ", function(name)
+    name = name:gsub("^:", ""):gsub(":$", "")
+    if name == "" then
+      return
+    end
+    if not name:match("^[^:%s]+$") then
+      warn(("%q can't be a property name: no spaces or colons; nothing changed"):format(name))
+      return
+    end
+    local managed = MANAGED[name:upper()]
+    if managed then
+      warn((":%s: is %s, not a drawer property; nothing changed"):format(name:upper(), managed))
+      return
+    end
+    if not vim.api.nvim_buf_is_valid(buf) or vim.api.nvim_get_current_buf() ~= buf then
+      warn("the note is no longer current; nothing changed")
+      return
+    end
+    heading_edit("set a property", (":%s: (empty removes): "):format(name), function(lines, _, at)
+      return mutate.property(lines, at, name)
+    end, function(lines, _, at, value)
+      return mutate.set_property(lines, at, name, value ~= "" and value or nil)
+    end)
+  end)
+end
+
 --- Converts the current note's Lattice v0.1 forms to Org headings, after
 --- asking. One undo step; the note is not saved.
 function M.migrate()

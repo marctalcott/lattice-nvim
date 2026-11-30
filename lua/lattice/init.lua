@@ -29,6 +29,9 @@ M.set_state = insert.set_state
 M.toggle_checkbox = insert.toggle_checkbox
 M.schedule = insert.schedule
 M.deadline = insert.deadline
+M.assign = insert.assign
+M.set_tags = insert.set_tags
+M.set_property = insert.set_property
 M.priority_up = insert.priority_up
 M.priority_down = insert.priority_down
 M.migrate = insert.migrate
@@ -82,6 +85,9 @@ local function set_keymaps(keys)
     { "toggle_checkbox", M.toggle_checkbox, "Lattice: toggle checkbox" },
     { "schedule", M.schedule, "Lattice: schedule" },
     { "deadline", M.deadline, "Lattice: deadline" },
+    { "assign", M.assign, "Lattice: assign" },
+    { "set_tags", M.set_tags, "Lattice: set tags" },
+    { "set_property", M.set_property, "Lattice: set property" },
     { "priority_up", M.priority_up, "Lattice: raise priority" },
     { "priority_down", M.priority_down, "Lattice: lower priority" },
     { "refile", M.refile, "Lattice: refile subtree" },
@@ -138,6 +144,9 @@ function M.setup(opts)
   command("LatticeToggleCheckbox", M.toggle_checkbox, "Toggle the checkbox under the cursor")
   command("LatticeSchedule", M.schedule, "Set or remove SCHEDULED on the heading under the cursor")
   command("LatticeDeadline", M.deadline, "Set or remove DEADLINE on the heading under the cursor")
+  command("LatticeAssign", M.assign, "Set or remove :ASSIGNED: on the heading under the cursor")
+  command("LatticeSetTags", M.set_tags, "Set the tags of the heading under the cursor")
+  command("LatticeSetProperty", M.set_property, "Set or remove a property on the heading under the cursor")
   command("LatticePriorityUp", M.priority_up, "Raise the priority of the heading under the cursor")
   command("LatticePriorityDown", M.priority_down, "Lower the priority of the heading under the cursor")
   command("LatticeMigrate", M.migrate, "Convert this note's Lattice v0.1 items to Org headings")

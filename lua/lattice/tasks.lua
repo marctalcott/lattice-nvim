@@ -94,7 +94,7 @@ end
 
 -- Trailing Org tags " :a:b:" (§6.1). Returns the text without them and
 -- the tag list.
-local function split_tags(text)
+function M.split_tags(text)
   local before, tags = text:match("^(.-)%s+(:[%w_@#%%:]+:)%s*$")
   if not before then
     tags = text:match("^(:[%w_@#%%:]+:)%s*$")
@@ -372,7 +372,7 @@ function M.parse(lines, cfg)
     -- Heading text: tags come off the end first.
     local own_tags = {}
     if entry.heading then
-      text, own_tags = split_tags(text)
+      text, own_tags = M.split_tags(text)
     end
     local inherited_tags = inherit.tags and parent_ctx.tags or {}
 
@@ -599,7 +599,7 @@ function M.parse(lines, cfg)
   -- :ARCHIVE_OLPATH: (§14.2). As in Org, the path holds each heading's
   -- title without its state, priority or tags.
   local function outline_title(heading)
-    local text = split_tags(heading.text)
+    local text = M.split_tags(heading.text)
     local kws = result.keywords_at[heading.line]
     local state, gap
     if kws then
