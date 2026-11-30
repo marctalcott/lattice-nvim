@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 — 2026-11-29 — Assignee, tags and properties
+
+### Added
+
+- `<leader>o@` / `:LatticeAssign` sets or removes `:ASSIGNED:` on the heading under the cursor, offering the current person.
+- `<leader>oq` / `:LatticeSetTags` (Org's `C-c C-q`) replaces the heading's own trailing tags, offering the current ones. Tags it already inherits are reported and not added again.
+- `<leader>oP` / `:LatticeSetProperty` (Org's `C-c C-x p`) asks for a property name, then its value, and sets or removes it in the heading's drawer. Names Lattice edits another way (`TODO`, `DEADLINE`, `TAGS`, …) are refused with the command to use instead.
+- New `keymaps` names: `assign`, `set_tags`, `set_property`. Lua API: `assign`, `set_tags`, `set_property`.
+
 ## 0.6.2 — 2026-11-29 — Capture works with the explorer open
 
 ### Fixed
