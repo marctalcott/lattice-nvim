@@ -49,10 +49,10 @@ setup({opts})
                `set_state`, `toggle_checkbox`, `schedule`, `deadline`,
                `assign`, `set_tags`, `set_property`,
                `priority_up`, `priority_down`, `refile`, `archive`,
-               `inbox`, `inbox_refresh`, `capture`. Each may be a full key string
+               `inbox`, `inbox_refresh`, `capture`, `organize`. Each may be a full key string
                (not a suffix of the prefix) or false. Set
                `keymaps = false` to create none. Default suffixes, in
-               that order: `l a r t W n p s x S D @ q P + - w A i R c`.
+               that order: `l a r t W n p s x S D @ q P + - w A i R c o`.
                Case matters: `a` agenda / `A` archive, `w` refile /
                `W` WAITING, `S` schedule / `D` deadline.
 
@@ -266,6 +266,13 @@ default. Both change buffers only; both notes are checked first.
                     only when the working
                     directory is inside the notes root and
                     the inbox.path folder exists.
+                                                            *:LatticeOrganize*
+:LatticeOrganize    Move inbox notes by their front       (<leader>oo)
+                    matter `folder:` key. Opens a list of
+                    `<note> -> <folder>` lines; delete or
+                    edit lines, then :w moves the notes
+                    unchanged. Notes without the key stay.
+                    Never creates folders or overwrites.
 :LatticeHealth      Same as `:checkhealth lattice`.
 
 If a default key already has a global mapping, Lattice keeps your mapping,

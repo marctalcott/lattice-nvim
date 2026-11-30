@@ -65,6 +65,16 @@ The PO asked for `<leader>o@` to set a task's assignee, plus keys for the other 
 
 ---
 
+## Amendment 3 — Organize the inbox (2026-11-29, requested by the PO)
+
+| Key | Action name | Command | Org equivalent | Does |
+|---|---|---|---|---|
+| `<leader>oo` | `organize` | `:LatticeOrganize` | — | Move inbox notes to the folder their front matter `folder:` names, on `:w` of a review buffer ([`LATTICE_INBOX_SPEC.md`](LATTICE_INBOX_SPEC.md) Amendment 2) |
+
+- The PO chose `o` (organize). Core LazyVim v16 leaves it free, but the Overseer extra maps `<leader>oo`: with that extra, Lattice keeps Overseer's mapping, reports the conflict, and the docs suggest `<leader>oO`.
+
+---
+
 ## PO specification v1.0 (2026-11-12)
 
 Lattice: Default Keybinding Redesign

@@ -4,7 +4,7 @@ Lattice is a local-first Neovim/LazyVim plugin that gathers what you owe other p
 
 - Your notes stay the only source of truth. Lattice has no database, server, account, network access, or AI dependency.
 - Your PARA folders stay as they are. Lattice scans the notes root you configure.
-- Scanning is read-only. Lattice changes a note only when you run an insert command in it, and it never saves for you. The one exception is `:LatticeCapture`, which saves the new, empty note it creates.
+- Scanning is read-only. Lattice changes a note only when you run an insert command in it, and it never saves for you. The exceptions are `:LatticeCapture`, which saves the new, empty note it creates, and `:LatticeOrganize`, which moves inbox notes into folders when you save its review list.
 
 Lattice is independent of Portico and works without it.
 
@@ -343,9 +343,10 @@ Both work on the heading under the cursor and everything below it (its subtree),
 | `:LatticeInboxRefresh` | `<leader>oR` | Fetch captures from the GitHub inbox repositories ([GitHub capture inbox](#github-capture-inbox)) |
 | `:LatticeInboxStatus` |             | Show each inbox repository's sync status                |
 | `:LatticeCapture`    | `<leader>oc` | Open a new scratch note in the inbox folder, named `<date>-scratch-<n>.md` or as you type ([Capture inbox](#capture-inbox)) |
+| `:LatticeOrganize`   | `<leader>oo` | Move inbox notes to the folder named by their front matter `folder:` key, when you save the review list ([Capture inbox](#capture-inbox)) |
 | `:LatticeHealth`     |              | Same as `:checkhealth lattice`; see [Troubleshooting](#troubleshooting) |
 
-Lua API: `require("lattice")` provides `setup`, `open`, `open_overview`, `agenda`, `refresh`, `add_todo`, `add_waiting`, `next_state`, `prev_state`, `set_state`, `toggle_checkbox`, `schedule`, `deadline`, `assign`, `set_tags`, `set_property`, `priority_up`, `priority_down`, `migrate`, `refile`, `archive`, `inbox`, `inbox_refresh`, `inbox_status`, `capture` and `health`.
+Lua API: `require("lattice")` provides `setup`, `open`, `open_overview`, `agenda`, `refresh`, `add_todo`, `add_waiting`, `next_state`, `prev_state`, `set_state`, `toggle_checkbox`, `schedule`, `deadline`, `assign`, `set_tags`, `set_property`, `priority_up`, `priority_down`, `migrate`, `refile`, `archive`, `inbox`, `inbox_refresh`, `inbox_status`, `capture`, `organize` and `health`.
 
 Upper and lower case are different keys, as in Org:
 
@@ -370,7 +371,7 @@ opts = {
 }
 ```
 
-Action names: `open`, `agenda`, `refresh`, `add_todo`, `add_waiting`, `next_state`, `prev_state`, `set_state`, `toggle_checkbox`, `schedule`, `deadline`, `assign`, `set_tags`, `set_property`, `priority_up`, `priority_down`, `refile`, `archive`, `inbox`, `inbox_refresh`, `capture`.
+Action names: `open`, `agenda`, `refresh`, `add_todo`, `add_waiting`, `next_state`, `prev_state`, `set_state`, `toggle_checkbox`, `schedule`, `deadline`, `assign`, `set_tags`, `set_property`, `priority_up`, `priority_down`, `refile`, `archive`, `inbox`, `inbox_refresh`, `capture`, `organize`.
 
 **Keeping the keys from before 0.4.0:**
 
@@ -379,10 +380,10 @@ keymaps_prefix = "<leader>l",
 keymaps = { add_waiting = "<leader>ld", agenda = false },
 ```
 
-**LazyVim.** Core LazyVim (checked against v16.0.0) maps nothing under `<leader>o`. Its optional Overseer extra maps `<leader>ow`, `<leader>oo` and `<leader>ot`; with it installed, Lattice keeps Overseer's keys and skips refile and add TODO. To give those two other keys:
+**LazyVim.** Core LazyVim (checked against v16.0.0) maps nothing under `<leader>o`. Its optional Overseer extra maps `<leader>ow`, `<leader>oo` and `<leader>ot`; with it installed, Lattice keeps Overseer's keys and skips refile, add TODO and organize. To give those three other keys:
 
 ```lua
-keymaps = { add_todo = "<leader>oT", refile = "<leader>oF" },
+keymaps = { add_todo = "<leader>oT", refile = "<leader>oF", organize = "<leader>oO" },
 ```
 
 which-key lists each key with its description (`Lattice: open week agenda`, …). To name the group, add `{ "<leader>o", group = "lattice" }` to which-key's `spec` (the Overseer extra names it "overseer").
@@ -463,7 +464,18 @@ For notes captured away from your Mac, such as in Drafts on iPhone, copy the Mar
 
 To jot a note on your Mac, `<leader>oc` / `:LatticeCapture` offers a file name such as `2026-11-29-scratch-3.md`: today's date, then one more than the highest `scratch` number already in the inbox for today. Press `Enter` to accept it, or type another name; `.md` is added if you leave it off. A name goes in the inbox, but a full path (starting with `/` or `~`) puts the note in that folder instead, as long as the folder exists. A name that's already taken gets ` 2`, ` 3` and so on, so an existing note is never opened by mistake. The empty note is saved right away, so the dashboard's INBOX group lists it, then opens in insert mode. This is the one place Lattice saves a file for you, and it never overwrites one. The command works only when Neovim's working directory is inside the notes root and the inbox folder exists, so in a code project it just says why and does nothing. It never creates the folder.
 
-When the folder exists, the dashboard's INBOX group lists each `.md` file in it, including subfolders, oldest first. Each entry shows the file's first line as its title and the file's modified date. `Enter` opens the capture. Lattice never moves or edits captures. Once you file a note into its PARA location, it leaves the list at the next refresh.
+When the folder exists, the dashboard's INBOX group lists each `.md` file in it, including subfolders, oldest first. Each entry shows the file's first line as its title and the file's modified date. `Enter` opens the capture. Lattice never edits captures. Once you file a note into its PARA location, it leaves the list at the next refresh.
+
+To file the day's notes in one go, give each one a `folder:` key in its front matter:
+
+```markdown
+---
+folder: Projects/Etna
+---
+# Call the Etna guide
+```
+
+Then `<leader>oo` / `:LatticeOrganize` opens a list with one line per note, such as `Inbox/2026-11-29-scratch-1.md -> Projects/Etna`. Nothing moves yet. Delete a line to leave that note where it is, or edit its folder. Notes without a `folder:` key are shown as comments and stay in the inbox. `:w` moves the listed notes, unchanged (the `folder:` key stays), and removes their lines; any line that couldn't be applied stays, with the reason shown. A note is never moved into a folder that doesn't exist, over a file of the same name, or while its buffer has unsaved changes. `q` closes the list. LazyVim's Overseer extra also uses `<leader>oo`; with it installed, Lattice keeps Overseer's key and you can set `keymaps = { organize = "<leader>oO" }`.
 
 `scan.exclude` doesn't affect this list. Tasks in inbox notes count like any others, so add `Inbox/**` to `scan.exclude` if you'd rather keep them off the dashboard until the note is filed.
 
@@ -555,7 +567,7 @@ Common problems:
 | A whole folder is missing                 | It may be excluded, a symlink, or unreadable. `:LatticeHealth` lists unreadable paths.       |
 | `Enter` warns that a file "no longer exists" | The note was moved or deleted since the last scan. Press `r`.                            |
 | Neovim quits ("KILL") when opening or scanning Markdown | A Tree-sitter parser binary is broken (on macOS, often `markdown.so` replaced in place). Delete it, for example `rm -rf ~/.local/share/nvim/lazy/nvim-treesitter/parser ~/.local/share/nvim/site/parser`, then run `:TSUpdate` from a fresh Neovim. |
-| `<leader>o…` keys do nothing              | Another mapping may own the key (the Overseer extra uses `<leader>ot` and `<leader>ow`). See `:LatticeHealth`, then choose different keys. |
+| `<leader>o…` keys do nothing              | Another mapping may own the key (the Overseer extra uses `<leader>ot`, `<leader>ow` and `<leader>oo`). See `:LatticeHealth`, then choose different keys. |
 | `<leader>l…` keys stopped working after updating | 0.4.0 moved the defaults to `<leader>o…`. See [Commands and keymaps](#commands-and-keymaps) to keep the old ones. |
 
 ## Development
