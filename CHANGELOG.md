@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 — 2026-11-29 — Organize the inbox by front matter
 
 ### Added
 
