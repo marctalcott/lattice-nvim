@@ -289,8 +289,8 @@ local function usable(buf)
 end
 
 -- nil means cancelled; "" means left blank.
-local function ask(label, on_value)
-  vim.ui.input({ prompt = label }, function(value)
+local function ask(label, on_value, default)
+  vim.ui.input({ prompt = label, default = default }, function(value)
     if type(value) == "string" then
       on_value(vim.trim(value))
     end
@@ -506,6 +506,93 @@ end
 
 function M.deadline()
   plan_command("DEADLINE")
+end
+
+-- Runs `start(buf, lines, row)` for the heading under the cursor, after
+-- the same checks as the planning commands. `start` asks its questions and
+-- returns nothing; it calls `finish_edit` with the new lines.
+local function heading_command(purpose, start)
+  local buf = current_markdown_buffer(purpose)
+  if not buf or not load_config() then
+    return
+  end
+  local row = vim.api.nvim_win_get_cursor(0)[1]
+  local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+  if not lines[row]:match("^ ? ? ?#") then
+    warn("put the cursor on a heading")
+    return
+  end
+  local ok, err = pcall(start, buf, lines, row)
+  if not ok then
+    warn(tostring(err))
+  end
+end
+
+-- Applies an edit computed from `lines`, unless the note changed since.
+local function finish_edit(buf, lines, new_lines, err)
+  if not usable(buf) then
+    return
+  end
+  if not new_lines then
+    warn(err)
+    return
+  end
+  local applied, apply_err = mutate.apply(buf, lines, new_lines)
+  if not applied then
+    warn(apply_err)
+  end
+end
+
+-- Sets (or, with an empty answer, removes) one property, prefilled with
+-- its current value.
+local function ask_property(buf, lines, row, name, label)
+  local current = assert(mutate.properties(lines, row))[name:upper()]
+  ask(label .. " (empty removes): ", function(value)
+    finish_edit(buf, lines, mutate.set_property(lines, row, name, value ~= "" and value or nil))
+  end, current)
+end
+
+--- Sets :ASSIGNED: on the heading under the cursor.
+function M.assign()
+  heading_command("assign a task", function(buf, lines, row)
+    ask_property(buf, lines, row, "ASSIGNED", "Assigned to")
+  end)
+end
+
+--- Org's C-c C-q: edits the heading's tags. The answer is a list separated
+--- by spaces, commas or colons; empty removes them all.
+function M.set_tags()
+  heading_command("tag a heading", function(buf, lines, row)
+    local current = assert(mutate.tags(lines, row))
+    ask("Tags (space-separated; empty removes): ", function(answer)
+      local list, seen = {}, {}
+      for tag in answer:gmatch("[^%s,:]+") do
+        if not seen[tag] then
+          seen[tag] = true
+          list[#list + 1] = tag
+        end
+      end
+      finish_edit(buf, lines, mutate.set_tags(lines, row, list))
+    end, table.concat(current, " "))
+  end)
+end
+
+--- Org's C-c C-x p: sets any property on the heading under the cursor.
+function M.set_property()
+  heading_command("set a property", function(buf, lines, row)
+    ask("Property name: ", function(name)
+      name = name:gsub("^:", ""):gsub(":$", "")
+      if name == "" then
+        return
+      end
+      local upper = name:upper()
+      if not name:match("^[^:%s]+$") or name:sub(-1) == "+" or upper == "PROPERTIES" or upper == "END" then
+        warn(("%q can't be a property name; nothing changed"):format(name))
+        return
+      end
+      ask_property(buf, lines, row, name, name)
+    end)
+  end)
 end
 
 --- Converts the current note's Lattice v0.1 forms to Org headings, after

@@ -26,6 +26,9 @@ local DEFAULT_KEYMAPS = {
   inbox = "i",
   inbox_refresh = "R",
   capture = "c",
+  assign = "@",
+  tags = ":",
+  property = "P",
 }
 
 -- <leader>o rather than <leader>l, which LazyVim maps to :Lazy.

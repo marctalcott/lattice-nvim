@@ -107,6 +107,8 @@ local function split_tags(text)
   return before, list
 end
 
+M.split_tags = split_tags
+
 -- v0.1 inline dates: [due:YYYY-MM-DD], and [promised:...] on waiting items.
 -- Also returns the tags that have two different valid dates: only the
 -- first is used, so :LatticeMigrate must not convert them. Repeats of the

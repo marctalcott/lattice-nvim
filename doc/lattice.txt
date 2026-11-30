@@ -48,10 +48,11 @@ setup({opts})
                `add_todo`, `add_waiting`, `next_state`, `prev_state`,
                `set_state`, `toggle_checkbox`, `schedule`, `deadline`,
                `priority_up`, `priority_down`, `refile`, `archive`,
-               `inbox`, `inbox_refresh`, `capture`. Each may be a full key string
+               `inbox`, `inbox_refresh`, `capture`, `assign`, `tags`,
+               `property`. Each may be a full key string
                (not a suffix of the prefix) or false. Set
                `keymaps = false` to create none. Default suffixes, in
-               that order: `l a r t W n p s x S D + - w A i R c`.
+               that order: `l a r t W n p s x S D + - w A i R c @ : P`.
                Case matters: `a` agenda / `A` archive, `w` refile /
                `W` WAITING, `S` schedule / `D` deadline.
 
@@ -186,6 +187,9 @@ undo step; nothing is saved. A stale or repeated command is refused.
 :LatticeSchedule      Set/remove SCHEDULED (C-c C-s).         <leader>oS
 :LatticeDeadline      Set/remove DEADLINE (C-c C-d).          <leader>oD
 :LatticePriorityUp / :LatticePriorityDown  (S-Up/S-Down).  <leader>o+ / o-
+:LatticeAssign        Set/remove :ASSIGNED:.                  <leader>o@
+:LatticeSetTags       Edit the heading's tags (C-c C-q).      <leader>o:
+:LatticeSetProperty   Set/remove any property (C-c C-x p).    <leader>oP
 :LatticeMigrate       Convert this note's v0.1 items to Org headings.
 
 - Completing adds `CLOSED: [...]` when `logging.done` is "time" (off by
@@ -201,6 +205,10 @@ undo step; nothing is saved. A stale or repeated command is refused.
 - Dates: YYYY-MM-DD, today, tomorrow, +3d/+2w/+1m/+1y, optional HH:MM;
   empty removes. Repeaters and warnings are kept.
 - Priority: none starts at the default; past either end removes it.
+- Assignee, tags, property: the prompt shows the current value; empty
+  removes it. Properties go in the :PROPERTIES: drawer (created after
+  the planning line, removed when empty). Tags are typed separated by
+  spaces and written as :a:b: at the end of the heading.
 
                                                              *lattice-refile*
 :LatticeRefile   (<leader>ow, Org's C-c C-w) moves the subtree under the
