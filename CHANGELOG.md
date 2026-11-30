@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `<leader>o@` / `:LatticeAssign` sets or removes `:ASSIGNED:` on the heading under the cursor.
+- `<leader>o:` / `:LatticeSetTags` edits the heading's tags (Org's `C-c C-q`). Type them separated by spaces; they're written as `:a:b:` at the end of the heading.
+- `<leader>oP` / `:LatticeSetProperty` sets or removes any property (Org's `C-c C-x p`): it asks for the name, then the value.
+- Each prompt is filled in with the current value, and an empty answer removes it. Properties go in the heading's `:PROPERTIES:` drawer, which is created when needed and removed when left empty.
+
 ## 0.6.1 — 2026-11-29 — Capture notes are saved on create
 
 ### Changed

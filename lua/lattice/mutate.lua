@@ -264,6 +264,42 @@ function M.set_property(lines, line, name, value)
   return lines
 end
 
+--- The heading's properties (upper-case name -> value), or nil and an error.
+function M.properties(lines, line)
+  local structure = parse_structure(lines)
+  local _, index = heading_at(structure, line)
+  if not index then
+    return nil, "no heading on this line"
+  end
+  return heading_meta(lines, structure, index).properties
+end
+
+--- The heading's own trailing tags (" :a:b:"), or nil and an error.
+function M.tags(lines, line)
+  if not heading_at(parse_structure(lines), line) then
+    return nil, "no heading on this line"
+  end
+  local _, list = tasks.split_tags(lines[line])
+  return list
+end
+
+--- Replaces the heading's trailing tags with `list` (none removes them).
+--- Tags are Org's: letters, digits, _ @ # %.
+function M.set_tags(lines, line, list)
+  if not heading_at(parse_structure(lines), line) then
+    return nil, "no heading on this line"
+  end
+  for _, tag in ipairs(list) do
+    if not tag:match("^[%w_@#%%]+$") then
+      return nil, ("%q is not a valid tag: use letters, digits, _ @ # %%"):format(tag)
+    end
+  end
+  local before = tasks.split_tags(lines[line])
+  local out = copy(lines)
+  out[line] = #list > 0 and ("%s :%s:"):format(before, table.concat(list, ":")) or before
+  return out
+end
+
 -- Progress cookies and checkboxes ---------------------------------------------
 
 local checked = tasks.checked

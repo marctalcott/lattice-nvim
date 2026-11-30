@@ -283,6 +283,9 @@ These follow Org-mode's commands and edit only the current buffer, as one undo s
 | `<leader>oS` | `:LatticeSchedule` | `C-c C-s` | Set or remove `SCHEDULED` |
 | `<leader>oD` | `:LatticeDeadline` | `C-c C-d` | Set or remove `DEADLINE` |
 | `<leader>o+` / `<leader>o-` | `:LatticePriorityUp` / `:LatticePriorityDown` | `S-Up` / `S-Down` | Raise or lower `[#A]` |
+| `<leader>o@` | `:LatticeAssign` | | Set or remove `:ASSIGNED:` |
+| `<leader>o:` | `:LatticeSetTags` | `C-c C-q` | Edit the heading's tags |
+| `<leader>oP` | `:LatticeSetProperty` | `C-c C-x p` | Set or remove any property |
 | | `:LatticeMigrate` | | Convert this note's Lattice v0.1 items to Org headings |
 
 **Changing state**, by any of the commands above:
@@ -298,6 +301,8 @@ These follow Org-mode's commands and edit only the current buffer, as one undo s
 **Dates:** `:LatticeSchedule` and `:LatticeDeadline` take `YYYY-MM-DD`, `today`, `tomorrow` or `+3d` / `+2w` / `+1m` / `+1y`, optionally followed by `HH:MM`. An empty answer removes the date. An existing repeater and warning are kept. Entries share one planning line in Org's order (`CLOSED`, `DEADLINE`, `SCHEDULED`).
 
 **Priority:** with no cookie, up or down starts at the default (`B`); going past the highest or lowest value removes the cookie, as Org's `S-Up` / `S-Down` do.
+
+**Assignee, tags and properties:** put the cursor on the heading. Each prompt is filled in with the current value, so `Enter` keeps it and an empty answer removes it. `<leader>o@` sets `:ASSIGNED:`. `<leader>oP` asks for a property name (such as `EFFORT`), then its value. Both go in the heading's `:PROPERTIES:` drawer, which is created after the planning line when needed and removed when it's left empty. An existing property keeps its spelling. `<leader>o:` takes tags separated by spaces (commas and colons work too) and writes them at the end of the heading as `:field:volcano:`. Tags may use letters, digits, `_`, `@`, `#` and `%`.
 
 **`:LatticeMigrate`** asks first, then rewrites the note's v0.1 forms: each `- TODO x` bullet and each `Waiting On` bullet becomes a heading one level below its enclosing heading (deeper for nested ones), `[due:]` becomes `DEADLINE`, `@Name` becomes `:ASSIGNED:`, `[promised:]` becomes `:PROMISED:`, and a finished item (a checked box or a done state) gets a done state. Sub-items stay directly below their own heading as a list, before the headings of any nested items. An invalid date such as `[due:2026-02-30]` stays in the title, and is still listed under WARNINGS. On headings, `[due:]` becomes `DEADLINE` too, and a `WAITING` heading's `@Name` and `[promised:]` become `:ASSIGNED:` and `:PROMISED:`. A few forms are left as written, with a message saying which and why: a bullet nested inside a plain list item (a heading there would split the list), an item that would need headings deeper than `######`, an item or heading whose title is only `@Name` or dates, one with more than one `[due:]` (or `[promised:]`) date, and a heading whose `[due:]` differs from its `DEADLINE` (or `[promised:]` from its `:PROMISED:`). Review the result, then save.
 
@@ -327,13 +332,16 @@ Both work on the heading under the cursor and everything below it (its subtree),
 | `:LatticeMigrate`    |              | Convert this note's v0.1 items to Org headings          |
 | `:LatticeRefile`     | `<leader>ow` | Move the subtree under another heading                  |
 | `:LatticeArchive`    | `<leader>oA` | Move the subtree to the archive note                    |
+| `:LatticeAssign`     | `<leader>o@` | Set or remove the heading's `:ASSIGNED:`                |
+| `:LatticeSetTags`    | `<leader>o:` | Edit the heading's tags                                 |
+| `:LatticeSetProperty` | `<leader>oP` | Set or remove any property on the heading              |
 | `:LatticeInbox`      | `<leader>oi` | Open the capture inbox ([GitHub capture inbox](#github-capture-inbox)) |
 | `:LatticeInboxRefresh` | `<leader>oR` | Fetch captures from the GitHub inbox repositories ([GitHub capture inbox](#github-capture-inbox)) |
 | `:LatticeInboxStatus` |             | Show each inbox repository's sync status                |
 | `:LatticeCapture`    | `<leader>oc` | Open a new scratch note in the inbox folder, named `<date>-scratch-<n>.md` or as you type ([Capture inbox](#capture-inbox)) |
 | `:LatticeHealth`     |              | Same as `:checkhealth lattice`; see [Troubleshooting](#troubleshooting) |
 
-Lua API: `require("lattice")` provides `setup`, `open`, `open_overview`, `agenda`, `refresh`, `add_todo`, `add_waiting`, `next_state`, `prev_state`, `set_state`, `toggle_checkbox`, `schedule`, `deadline`, `priority_up`, `priority_down`, `migrate`, `refile`, `archive`, `inbox`, `inbox_refresh`, `inbox_status`, `capture` and `health`.
+Lua API: `require("lattice")` provides `setup`, `open`, `open_overview`, `agenda`, `refresh`, `add_todo`, `add_waiting`, `next_state`, `prev_state`, `set_state`, `toggle_checkbox`, `schedule`, `deadline`, `priority_up`, `priority_down`, `migrate`, `refile`, `archive`, `assign`, `set_tags`, `set_property`, `inbox`, `inbox_refresh`, `inbox_status`, `capture` and `health`.
 
 Upper and lower case are different keys, as in Org:
 
@@ -358,7 +366,7 @@ opts = {
 }
 ```
 
-Action names: `open`, `agenda`, `refresh`, `add_todo`, `add_waiting`, `next_state`, `prev_state`, `set_state`, `toggle_checkbox`, `schedule`, `deadline`, `priority_up`, `priority_down`, `refile`, `archive`, `inbox`, `inbox_refresh`, `capture`.
+Action names: `open`, `agenda`, `refresh`, `add_todo`, `add_waiting`, `next_state`, `prev_state`, `set_state`, `toggle_checkbox`, `schedule`, `deadline`, `priority_up`, `priority_down`, `refile`, `archive`, `inbox`, `inbox_refresh`, `capture`, `assign`, `tags`, `property`.
 
 **Keeping the keys from before 0.4.0:**
 

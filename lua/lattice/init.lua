@@ -34,6 +34,9 @@ M.priority_down = insert.priority_down
 M.migrate = insert.migrate
 M.refile = insert.refile
 M.archive = insert.archive
+M.assign = insert.assign
+M.set_tags = insert.set_tags
+M.set_property = insert.set_property
 M.inbox = inbox_view.open
 M.inbox_refresh = inbox_sync.refresh
 M.inbox_status = inbox_sync.status
@@ -86,6 +89,9 @@ local function set_keymaps(keys)
     { "priority_down", M.priority_down, "Lattice: lower priority" },
     { "refile", M.refile, "Lattice: refile subtree" },
     { "archive", M.archive, "Lattice: archive subtree" },
+    { "assign", M.assign, "Lattice: set assignee" },
+    { "tags", M.set_tags, "Lattice: set tags" },
+    { "property", M.set_property, "Lattice: set property" },
     { "inbox", M.inbox, "Lattice: open inbox" },
     { "inbox_refresh", M.inbox_refresh, "Lattice: refresh inbox" },
     { "capture", M.capture, "Lattice: new inbox note" },
@@ -143,6 +149,9 @@ function M.setup(opts)
   command("LatticeMigrate", M.migrate, "Convert this note's Lattice v0.1 items to Org headings")
   command("LatticeRefile", M.refile, "Move the subtree under the cursor under another heading")
   command("LatticeArchive", M.archive, "Move the subtree under the cursor to the archive note")
+  command("LatticeAssign", M.assign, "Set or remove :ASSIGNED: on the heading under the cursor")
+  command("LatticeSetTags", M.set_tags, "Edit the tags of the heading under the cursor")
+  command("LatticeSetProperty", M.set_property, "Set or remove a property on the heading under the cursor")
   command("LatticeInbox", M.inbox, "Open the capture inbox")
   command("LatticeInboxRefresh", M.inbox_refresh, "Fetch captures from the GitHub inbox repositories")
   command("LatticeInboxStatus", M.inbox_status, "Show each inbox repository's sync status")
