@@ -223,3 +223,88 @@ test("capture: cancelling the prompt opens nothing", function()
   end)
   eq(vim.api.nvim_buf_get_name(0), "")
 end)
+
+-- A sidebar like the Snacks explorer: a nofile buffer whose BufWinEnter
+-- autocmd puts its own buffer back and shows the newcomer in a file
+-- window if there is one, or (scheduled) in a split if not. Before the
+-- fix, the save then hit the sidebar's buffer (E382).
+local function sidebar()
+  vim.cmd("topleft vnew")
+  local win, buf = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf()
+  vim.bo[buf].buftype = "nofile"
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "Inbox/", "Projects/" }) -- so :edit can't reuse it
+  local group = vim.api.nvim_create_augroup("lattice_test_sidebar", { clear = true })
+  vim.api.nvim_create_autocmd("BufWinEnter", {
+    group = group,
+    nested = true,
+    callback = function()
+      if not vim.api.nvim_win_is_valid(win) then
+        return true
+      end
+      local other = vim.api.nvim_win_get_buf(win)
+      if other == buf then
+        return
+      end
+      vim.api.nvim_win_set_buf(win, buf)
+      for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        if w ~= win and vim.bo[vim.api.nvim_win_get_buf(w)].buftype == "" then
+          -- As with the real Snacks explorer, focus stays on the sidebar.
+          vim.api.nvim_win_set_buf(w, other)
+          return
+        end
+      end
+      vim.schedule(function()
+        vim.cmd("sbuffer " .. other)
+      end)
+    end,
+  })
+  return win, buf, function()
+    vim.api.nvim_del_augroup_by_id(group)
+    if vim.api.nvim_win_is_valid(win) then
+      vim.api.nvim_win_close(win, true)
+    end
+  end
+end
+
+test("capture: from a focused explorer sidebar, the note opens in the file window and is saved", function()
+  local root = notes()
+  vim.fn.mkdir(root .. "/Inbox", "p")
+  reset(root)
+  local main = vim.api.nvim_get_current_win()
+  local win, buf, close = sidebar()
+  local ok, err = pcall(with_input, "Etna", function()
+    vim.cmd.cd(vim.fn.fnameescape(root))
+    lattice.capture()
+  end)
+  vim.cmd.stopinsert()
+  local path = root .. "/Inbox/Etna.md"
+  local shown_in_sidebar = vim.api.nvim_win_get_buf(win)
+  local current_win, current = vim.api.nvim_get_current_win(), vim.api.nvim_buf_get_name(0)
+  close()
+  assert(ok, err)
+  assert(vim.uv.fs_stat(path), "the note is saved")
+  eq(shown_in_sidebar, buf)
+  eq(current_win, main)
+  eq(current, path)
+end)
+
+test("capture: with only an explorer and a terminal-like window, the note gets a new split and is saved", function()
+  local root = notes()
+  vim.fn.mkdir(root .. "/Inbox", "p")
+  reset(root)
+  vim.bo.buftype = "nofile" -- the only other window is not a file window
+  local win, buf, close = sidebar()
+  local ok, err = pcall(with_input, "Hekla", function()
+    vim.cmd.cd(vim.fn.fnameescape(root))
+    lattice.capture()
+  end)
+  vim.cmd.stopinsert()
+  local path = root .. "/Inbox/Hekla.md"
+  local shown_in_sidebar = vim.api.nvim_win_get_buf(win)
+  local current = vim.api.nvim_buf_get_name(0)
+  close()
+  assert(ok, err)
+  assert(vim.uv.fs_stat(path), "the note is saved")
+  eq(shown_in_sidebar, buf)
+  eq(current, path)
+end)
